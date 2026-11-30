@@ -27,11 +27,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function playedFullEvent(event, name) {
-    const participation = Object.entries(event.participation || {})
-      .find(([key]) => normalizeName(key) === normalizeName(name))?.[1];
-    if (!participation) return true;
-    return participation.length === (event.games || []).length && participation.every(Boolean);
-  }
+    return window.MCCC_PLAYED_FULL_EVENT(event, name);
+}
 
   function getEventPlayers(event) {
     const names = new Map();

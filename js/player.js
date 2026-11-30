@@ -43,21 +43,7 @@ events
             const entry = normalizationTotals.get(key);
 
             Object.entries(event.scores || {}).forEach(([name, scores]) => {
-                const participation = Object.entries(
-                    event.participation || {}
-                ).find(([otherName]) =>
-                    otherName.toLowerCase() === name.toLowerCase()
-                )?.[1];
-
-                if (
-                    Array.isArray(participation) &&
-                    (
-                        participation.length !== event.games.length ||
-                        !participation.every(Boolean)
-                    )
-                ) {
-                    return;
-                }
+                if (!playedFullEvent(event, name)) return;
 
                 const score = scores?.[index];
 
@@ -331,20 +317,7 @@ skin.alt = `${player}'s Minecraft skin`;
     // FILTERS
     // ------------------------------------------
     function playedFullEvent(event, playerName) {
-        if ((event.incompletePlayers || []).includes(playerName)) {
-        return false;
-    }    
-    const participation = Object.entries(event.participation || {})
-        .find(([name]) =>
-            name.toLowerCase() === playerName.toLowerCase()
-        )?.[1];
-
-    if (!participation) return true;
-
-    return (
-        participation.length === (event.games || []).length &&
-        participation.every(played => played === true)
-    );
+    return window.MCCC_PLAYED_FULL_EVENT(event, playerName);
 }
 
     function getFilteredEvents() {

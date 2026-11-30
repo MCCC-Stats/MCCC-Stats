@@ -2871,4 +2871,22 @@ window.MCCC_DATA = {
     getTeamTotal
 };
 
+window.MCCC_PLAYED_FULL_EVENT = function(event, playerName) {
+    const name = playerName.toLowerCase();
+
+    if ((event.incompletePlayers || []).some(
+        player => player.toLowerCase() === name
+    )) {
+        return false;
+    }
+
+    const participation = Object.entries(event.participation || {})
+        .find(([player]) => player.toLowerCase() === name)?.[1];
+
+    if (!participation) return true;
+
+    return participation.length === (event.games || []).length &&
+        participation.every(played => played === true);
+};
+
 

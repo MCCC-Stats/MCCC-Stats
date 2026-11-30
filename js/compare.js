@@ -117,23 +117,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function playedFullEvent(event, name) {
-    const key = Object.keys(
-      event.participation || {}
-    ).find(
-      player =>
-        player.toLowerCase() === name.toLowerCase()
-    );
-
-    const participation = key
-      ? event.participation[key]
-      : null;
-
-    return !participation || (
-      participation.length ===
-        (event.games || []).length &&
-      participation.every(Boolean)
-    );
-  }
+    return window.MCCC_PLAYED_FULL_EVENT(event, name);
+}
 
   function getRawGameScore(event, name, id) {
     const index = (event.games || []).findIndex(

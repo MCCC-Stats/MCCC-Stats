@@ -113,22 +113,10 @@ for (const event of eligibleEvents) {
 
     if (!actualName) continue;
 
-    // Skip events where the player did not complete all games.
-    const participation = Object.entries(
-        event.participation || {}
-    ).find(
-        ([name]) => normalizeName(name) === normalizeName(playerName)
-    )?.[1];
-
-    if (
-        Array.isArray(participation) &&
-        (
-            participation.length !== event.games.length ||
-            !participation.every(played => played === true)
-        )
-    ) {
-        continue;
-    }
+    // Skip incomplete events.
+if (!window.MCCC_PLAYED_FULL_EVENT(event, playerName)) {
+    continue;
+}
 
     appearances.push({
         event,
@@ -231,24 +219,10 @@ const score = gameScores.every(value => value !== null)
 
                 Object.entries(event.scores || {}).forEach(
                     ([playerName, scores]) => {
-                        const participation = Object.entries(
-                            event.participation || {}
-                        ).find(
-                            ([name]) =>
-                                normalizeName(name) ===
-                                normalizeName(playerName)
-                        )?.[1];
-
                         // Exclude incomplete appearances.
-                        if (
-                            Array.isArray(participation) &&
-                            (
-                                participation.length !== event.games.length ||
-                                !participation.every(played => played === true)
-                            )
-                        ) {
-                            return;
-                        }
+if (!window.MCCC_PLAYED_FULL_EVENT(event, playerName)) {
+    return;
+}
 
                         const score = scores?.[index];
 

@@ -152,13 +152,8 @@ function notify(message) {
     }
 
     function complete(event, name) {
-        const played = participation(event, name);
-
-        return !played || (
-            played.length === (event.games || []).length &&
-            played.every(Boolean)
-        );
-    }
+    return window.MCCC_PLAYED_FULL_EVENT(event, name);
+}
 
     function scoresFor(event, name) {
         const key = Object.keys(event.scores || {})
