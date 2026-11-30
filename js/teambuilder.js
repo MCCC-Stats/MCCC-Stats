@@ -38,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
     teams: [],
     roster: [],
     guests: {},
+    noncanonOverrides: {},
     together: [],
     apart: [],
     atLeastOne: [],
@@ -243,12 +244,13 @@ function notify(message) {
 
         const range = $('tb-range').value;
         const mode = $('tb-score').value;
+        const includeNoncanon = state.noncanonOverrides[key] ?? $('tb-noncanon').checked;
 
         const eligible = [...events]
             .filter(event => {
 
                 if (
-                    !$('tb-noncanon').checked &&
+                    !includeNoncanon &&
                     !canon(event)
                 ) {
                     return false;
@@ -425,6 +427,7 @@ function notify(message) {
         });
 
         delete state.guests[norm(name)];
+        delete state.noncanonOverrides[norm(name)];
 
         cleanupRules();
 
@@ -604,6 +607,16 @@ function notify(message) {
 
         label.className = 'tb-person-name';
         label.textContent = name;
+
+        const override = state.noncanonOverrides[norm(name)];
+        if (typeof override === 'boolean' && !Object.hasOwn(state.guests, norm(name))) {
+            const marker = document.createElement('span');
+            marker.className = 'tb-override-marker';
+            marker.textContent = override ? 'NC+' : 'NC−';
+            marker.title = override ? 'Non-canon always included' : 'Non-canon always excluded';
+            marker.setAttribute('aria-label', marker.title);
+            label.append(' ', marker);
+        }
 
         element.append(face(name), label, coins(name));
 
@@ -1944,6 +1957,7 @@ let isBalancing = false;
         const attemptsSelect = $('tb-attempts');
 
         isBalancing = true;
+        renderOverrides();
 
         button.disabled = true;
         button.classList.add('tb-balancing');
@@ -2103,6 +2117,7 @@ let isBalancing = false;
 }
 
             isBalancing = false;
+            renderOverrides();
 
             button.disabled = false;
             button.classList.remove('tb-balancing');
@@ -2189,7 +2204,53 @@ let isBalancing = false;
        RENDER TEAM BUILDER
        ========================================= */
 
+    function renderOverrides() {
+        const panel = $('tb-overrides-panel');
+        const root = $('tb-overrides-list');
+        const toggle = $('tb-overrides-toggle');
+        const names = state.roster.filter(name => !Object.hasOwn(state.guests, norm(name)))
+            .sort((a, b) => a.localeCompare(b));
+        const count = names.filter(name => typeof state.noncanonOverrides[norm(name)] === 'boolean').length;
+        toggle.textContent = count ? `Player Overrides (${count})` : 'Player Overrides';
+        if (panel.hidden) return;
+        root.replaceChildren();
+        if (!names.length) {
+            root.textContent = 'Add returning players to your roster first.';
+            return;
+        }
+        names.forEach(name => {
+            const key = norm(name);
+            const row = document.createElement('div');
+            row.className = 'tb-override-row';
+            const select = document.createElement('select');
+            select.setAttribute('aria-label', `Non-canon performances for ${name}`);
+            select.innerHTML = '<option value="default">Default</option><option value="include">Include</option><option value="exclude">Exclude</option>';
+            const override = state.noncanonOverrides[key];
+            select.value = typeof override !== 'boolean' ? 'default' : override ? 'include' : 'exclude';
+            select.disabled = isBalancing;
+            select.onchange = () => {
+                if (isBalancing) return;
+                if (select.value === 'default') delete state.noncanonOverrides[key];
+                else state.noncanonOverrides[key] = select.value === 'include';
+                state.results = [];
+                render();
+                const next = [...root.querySelectorAll('select')].find(item => item.getAttribute('aria-label') === select.getAttribute('aria-label'));
+                next?.focus();
+            };
+            row.append(playerLabel(name), select);
+            root.append(row);
+        });
+    }
+
+    $('tb-overrides-toggle').onclick = () => {
+        const panel = $('tb-overrides-panel');
+        panel.hidden = !panel.hidden;
+        $('tb-overrides-toggle').setAttribute('aria-expanded', String(!panel.hidden));
+        renderOverrides();
+    };
+
     function render() {
+        renderOverrides();
         const totalCapacity = capacity();
 
         $('tb-roster-count').textContent =
@@ -2512,6 +2573,7 @@ let isBalancing = false;
 
         state.roster = [];
         state.guests = {};
+        state.noncanonOverrides = {};
         state.together = [];
 state.apart = [];
 state.atLeastOne = [];
@@ -2538,6 +2600,7 @@ state.results = [];
                 teams: state.teams,
                 roster: state.roster,
                 guests: state.guests,
+                noncanonOverrides: state.noncanonOverrides,
                 together: state.together,
                 apart: state.apart,
                 atLeastOne: state.atLeastOne,
@@ -2644,6 +2707,11 @@ state.results = [];
 
             state.roster = unique(saved.roster);
             state.guests = saved.guests || {};
+            state.noncanonOverrides = Object.fromEntries(
+                Object.entries(saved.noncanonOverrides || {}).filter(([key, value]) =>
+                    typeof value === 'boolean' && state.roster.some(name => norm(name) === key)
+                )
+            );
 
             const used = new Set();
 
