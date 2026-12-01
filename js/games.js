@@ -6,10 +6,17 @@ function buildHOLStats(events, games, fullEvent) {
     const avg = a => a.reduce((s,v)=>s+v,0)/a.length;
     const totals = new Map(), players = new Map();
     const valid = v => typeof v === 'number' && Number.isFinite(v);
-    const scores = (e,n) => Object.entries(e.scores || {}).find(([k])=>norm(k)===norm(n))?.[1];
+    const correctScore = (e,g,v) =>
+    e.name === 'MCCC 4' && id(g) === 'battle_box' && valid(v)
+        ? v / 2
+        : v;
+
+const scores = (e,n) => Object.entries(e.scores || {})
+    .find(([k])=>norm(k)===norm(n))?.[1]
+    ?.map((v,i)=>correctScore(e,e.games[i],v));
     for (const e of canon) for (const [n,s] of Object.entries(e.scores || {})) {
         if (!fullEvent(e,n)) continue;
-        e.games.forEach((g,i)=>{if(valid(s[i])) {const k=e.teams.length+':'+id(g); if(!totals.has(k))totals.set(k,[]);totals.get(k).push(s[i]);}});
+        e.games.forEach((g,i)=>{if(valid(s[i])) {const k=e.teams.length+':'+id(g); if(!totals.has(k))totals.set(k,[]);totals.get(k).push(correctScore(e,g,s[i]));}});
     }
     function adjusted(e,g,v){
         if(id(g)==='hole_in_the_wall'||![4,6].includes(e.teams.length))return v;
