@@ -22,12 +22,20 @@ function buildHOLStats(events, games, fullEvent) {
         const rows=[...roster.values()];
         const played=(r,i)=>valid(r.s?.[i]) && Object.entries(e.participation||{}).find(([n])=>norm(n)===norm(r.n))?.[1]?.[i]!==false;
         const total=r=>e.games.reduce((s,g,i)=>s+(played(r,i)?r.s[i]:0),0);
+        const teamTotals=e.teams.map(t=>window.MCCC_DATA.getTeamTotal(e,t,true));
         for(const r of rows){
             const k=norm(r.n);
-            if(!players.has(k))players.set(k,{name:r.n,events:0,wins:0,finals:0,coins:[],ranks:[],games:{}});
+            if(!players.has(k))players.set(k,{name:r.n,events:0,wins:0,finals:0,losses:0,coins:[],ranks:[],teamRanks:[],teammates:new Set(),colours:new Set(),games:{}});
             const p=players.get(k); p.events++;
             if(e.dodgebolt?.winner===r.t.id)p.wins++;
-            if(e.dodgebolt?.finalists?.includes(r.t.id))p.finals++;
+            if(e.dodgebolt?.finalists?.includes(r.t.id)){
+                p.finals++;
+                if(e.dodgebolt.winner && e.dodgebolt.winner!==r.t.id)p.losses++;
+            }
+            const teamTotal=teamTotals[e.teams.indexOf(r.t)];
+            p.teamRanks.push(1+teamTotals.filter(v=>v>teamTotal).length);
+            p.colours.add(r.t.id);
+            for(const teammate of r.t.players)if(norm(teammate)!==k)p.teammates.add(norm(teammate));
             if(!fullEvent(e,r.n)||!e.games.every((g,i)=>played(r,i)))continue;
             p.coins.push(e.games.reduce((s,g,i)=>s+adjusted(e,g,r.s[i]),0));
             p.ranks.push(1+rows.filter(o=>total(o)>total(r)).length);
@@ -42,8 +50,18 @@ function buildHOLStats(events, games, fullEvent) {
     const coin='assets/stats/coin.webp',rank='assets/stats/rank.webp',crown='assets/stats/crown.webp',db='assets/stats/dodgebolt.webp',ev='assets/stats/spectator.webp';
     const mean=a=>a?.length>=3?avg(a):null, best=a=>a?.length?Math.max(...a):null;
     add('Average event coins',coin,'coins',p=>mean(p.coins));add('Highest event score',coin,'coins',p=>best(p.coins));add('Average event placement',rank,'rank',p=>mean(p.ranks));
+    const lowest=a=>a?.length?Math.min(...a):null;
+    const sum=a=>a?.length?a.reduce((s,v)=>s+v,0):null;
+    add('Total career coins',coin,'coins',p=>sum(p.coins));
+    add('Lowest event score',coin,'coins',p=>lowest(p.coins));
+    add('Best event placement',rank,'rank',p=>lowest(p.ranks));
+    add('Worst event placement',rank,'rank',p=>best(p.ranks));
     for(const g of games){add(g.name+' average coins',g.icon,'coins',p=>mean(p.games[g.id]?.coins));add(g.name+' personal best',g.icon,'coins',p=>best(p.games[g.id]?.coins));add(g.name+' average placement',g.icon,'rank',p=>mean(p.games[g.id]?.ranks));}
     add('Events played',ev,'count',p=>p.events);add('Wins',crown,'count',p=>p.wins);add('Dodgebolt appearances',db,'count',p=>p.finals);add('Win rate',crown,'percent',p=>p.events>=3?100*p.wins/p.events:null);add('Dodgebolt rate',db,'percent',p=>p.events>=3?100*p.finals/p.events:null);
+    add('Average team placement',rank,'rank',p=>mean(p.teamRanks));
+    add('Dodgebolt losses',db,'count',p=>p.losses);
+    add('Unique teammates','assets/stats/teammates.png','count',p=>p.teammates.size);
+    add('Unique team colours','assets/stats/teammates.png','count',p=>p.colours.size);
     return categories;
 }
 if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()=>{
