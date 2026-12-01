@@ -74,6 +74,11 @@ const scores = (e,n) => Object.entries(e.scores || {})
 if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()=>{
     const $=id=>document.getElementById('hol-'+id);
     const categories=buildHOLStats(window.MCCC_EVENTS,window.MCCC_GAMES,window.MCCC_PLAYED_FULL_EVENT);
+    const preloadedIcons = [...new Set(categories.map(c=>c.icon))].map(src=>{
+    const img = new Image();
+    img.src = src;
+    return img;
+});
     let score=0,best=0,question,answered=false,previous='',used=new Set(),timer;
     const round=$('round');
     let soundEnabled=true;

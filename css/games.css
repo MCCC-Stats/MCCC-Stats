@@ -21,7 +21,13 @@
 .hol-actions{margin:0 auto;max-width:420px;gap:8px}
 .hol-actions button{flex:1}
 .hol-question{margin:20px 0 0;gap:10px}
-.hol-question img{width:36px;height:36px;object-fit:contain}
+.hol-question img{
+    width:36px;
+    height:36px;
+    object-fit:contain;
+    image-rendering:pixelated;
+    flex-shrink:0;
+}
 .hol-question h2{margin:0;font-size:clamp(1.1rem,3vw,1.6rem)}
 #hol-hint{font-size:.85rem}
 .hol-page .hol-note{font-size:.75rem;margin-top:24px;line-height:1.6}
