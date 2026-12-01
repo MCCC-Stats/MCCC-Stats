@@ -15,14 +15,35 @@ add('parkour_warrior_expert','Parkour Warrior Expert','Place top five individual
 add('parkour_warrior','Parkour Warrior Champion','Place first individually in Parkour Warrior.','Games');
 add('battle_box_expert','Battle Box Expert','Place top five individually in Battle Box.','Games');
 add('battle_box','Battle Box Champion','Place first individually in Battle Box.','Games');
-add('standard','Standard Completionist','Place top 10 in every game across your career.','Games',6);
-add('master','Advanced Completionist','Place top five in every game across your career.','Games',6);
-add('grand','Expert Completionist','Place first in every game across your career.','Games',6);
+add('standard','All Trades','Place top 10 in every game across your career.','Games',6);
+add('master','Game Master','Place top five in every game across your career.','Games',6);
+add('grand','Grandmaster','Place first in every game across your career.','Games',6);
 const group=(category,items)=>items.forEach(x=>add(x[0],x[1],x[2],category,x[3]||1,x[4]));
 group('Individual', [['top10','First Steps','Finish top 10 individually.'],['top5','Elite','Finish top five individually.'],['top3','Podium','Finish top three individually.'],['mvp','MVP','Finish first individually.'],['consistent','Consistency King','Finish top 10 in five consecutive appearances.',5],['allround','All-Rounder','Place top 10 in all six games in one event.']]);
 group('Team',[['win','Champion','Win an event.'],['hat','Hat Trick','Win three events.',3],['dynasty','Dynasty','Win five events.',5],['back','Back to Back','Win two consecutive appearances.',2],['three','Threepeat','Win three consecutive appearances.',3],['final','Event Finalist','Reach Dodgebolt.'],['close','So Close','Lose Dodgebolt three times.',3],['odds','Against All Odds','Win after being last after Game 3.'],['heart','Heartbreak','Finish third less than 100 coins behind second.'],['bottom','Ultimate Comeback','Finish last as a team then win your next appearance.']]);
-group('Career',[['rookie','Rookie','Play one event.'],['regular','Regular','Play five events.',5],['veteran','Veteran','Play ten events.',10],['loyal','Loyalist','Play fifteen events.',15],['legend','MCCC Legend','Play twenty events.',20],['coins','Six Figures','Earn 100,000 raw individual coins in completed events.',100000,'assets/stats/coin.webp'],['record','Record Breaker','Set or break an all-time individual event or game score record in a canon event for the same team count. Former record holders count.'],['heights','New Heights','Set a raw event personal best after ten previous completed appearances.'],['rainbow','Rainbow','Represent all ten team colours.',10],['social','Social Butterfly','Team with 25 unique players.',25]]);
-group('Fun',[['roller','Emotional Rollercoaster','Your team places first in one game and last in another in the same event.'],['start','Early Worm','Achieve your best game placement in Game 1.'],['clutch','Clutch Factor','Achieve your highest game score in Game 6.'],['brides','Always the Bridesmaid','Reach three Dodgebolts before your first win.',3],['middle','Perfectly Average','Finish in a middle position individually.'],['seven','Jackpot!','Finish seventh individually three times.',3],['one','One Coin Wonder','Beat another player by exactly one raw coin.'],['redemption','Redemption','Finish last individually then top 10 in your next appearance.']]);
+group('Career',[
+    ['rookie','Rookie','Play one event.'],
+    ['regular','Regular','Play five events.',5],
+    ['veteran','Veteran','Play ten events.',10],
+    ['loyal','Loyalist','Play fifteen events.',15],
+    ['legend','MCCC Legend','Play twenty events.',20],
+    ['coins','Six Figures','Earn 100,000 raw individual coins in completed events.',100000,'assets/stats/coin.webp'],
+    ['record','Record Breaker','Set or break an all-time individual event or game score record in a canon event for the same team count. Former record holders count.'],
+    ['heights','New Heights','Set a raw event personal best after ten previous completed appearances.'],
+    ['rainbow','Rainbow','Represent all ten team colours.',10],
+    ['social','Social Butterfly','Team with 25 unique players.',25]
+]);
+
+group('Fun',[
+    ['roller','Emotional Rollercoaster','Your team places first in one game and last in another in the same event.'],
+    ['start','Early Worm','Achieve your best game placement in Game 1.'],
+    ['clutch','Clutch Factor','Achieve your highest game score in Game 6.'],
+    ['brides','Always the Bridesmaid','Reach three Dodgebolts before your first win.',3],
+    ['middle','Perfectly Average','Finish in a middle position individually.'],
+    ['seven','Jackpot!','Finish seventh individually three times.',3],
+    ['one','One Coin Wonder','Beat another player by exactly one raw coin.'],
+    ['redemption','Redemption','Finish last individually then top 10 in your next appearance.']
+]);
 
 add('loyal_red','Red Rabbits Loyalist','Play three events on the red team.','Factions',3);
 add('loyal_orange','Orange Ocelots Loyalist','Play three events on the orange team.','Factions',3);
