@@ -79,6 +79,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 0);
   }
 
+  const perfectLabels = {
+    perfect: "Perfect Event Score",
+    closest: "Closest to Perfection",
+    potential: "Untapped Potential"
+  };
+
+  function getPerfectScores(event, name, mode) {
+    const scores = getPlayerScores(event, name);
+    const participation = Object.entries(event.participation || {})
+      .find(([key]) => normalizeName(key) === normalizeName(name))?.[1];
+    return games.map(game => {
+      const index = (event.games || []).findIndex(g => gameId(g) === game.id);
+      if (index < 0 || (Array.isArray(participation) && participation[index] !== true)) return null;
+      const value = scores?.[index];
+      if (value === null || value === undefined || value === "" || !Number.isFinite(Number(value))) return null;
+      const factor = mode === "normalized" ? (factors.get(`${event.teams?.length}:${game.id}`) ?? 1) : 1;
+      return Number(value) * factor;
+    });
+  }
+
   function getEventRanks(event) {
     const standings = getEventPlayers(event).map(name => ({
       name: normalizeName(name),
@@ -132,10 +152,20 @@ document.addEventListener("DOMContentLoaded", () => {
           const score = getPlayerTotal(event, name, mode);
           if (score === null) return;
           const key = normalizeName(name);
-          if (!players.has(key)) players.set(key, { name, scores: [], bestEvents: [], placements: [] });
+          if (!players.has(key)) players.set(key, { name, scores: [], bestEvents: [], placements: [], gameBests: games.map(() => null), completeBest: null });
           const player = players.get(key);
           if (player.scores.length >= lastCount) return;
           player.scores.push(score);
+          const gameScores = getPerfectScores(event, name, mode);
+          gameScores.forEach((value, index) => {
+            if (value !== null && (player.gameBests[index] === null || value > player.gameBests[index])) {
+              player.gameBests[index] = value;
+            }
+          });
+          if (gameScores.length && gameScores.every(value => value !== null)) {
+            const total = gameScores.reduce((sum, value) => sum + value, 0);
+            if (player.completeBest === null || total > player.completeBest) player.completeBest = total;
+          }
           player.bestEvents.push({ event: event.name || `MCCC ${event.id}`, score });
           const rank = eventRanks.get(event)?.get(key);
           if (rank != null) player.placements.push(rank);
@@ -147,7 +177,12 @@ document.addEventListener("DOMContentLoaded", () => {
       .map(player => {
         const best = player.bestEvents.reduce((winner, current) =>
           !winner || current.score > winner.score ? current : winner, null);
+        const perfect = player.gameBests.length && player.gameBests.every(value => value !== null)
+          ? player.gameBests.reduce((sum, value) => sum + value, 0) : null;
         return {
+          perfect,
+          closest: perfect > 0 && player.completeBest !== null ? player.completeBest / perfect * 100 : null,
+          potential: perfect !== null && player.completeBest !== null ? Math.max(0, perfect - player.completeBest) : null,
           name: player.name, events: player.scores.length,
           average: average(player.scores), best: best?.score ?? 0,
           bestEvent: best?.event ?? "",
@@ -194,26 +229,31 @@ document.addEventListener("DOMContentLoaded", () => {
     link.append(createPlayerHead(player.name), name);
     playerCell.appendChild(link);
 
-    const averageCell = addCell(formatNumber(player.average));
-    const coin = document.createElement("img");
-    coin.src = "assets/coin.webp";
-    coin.alt = "";
-    coin.className = "players-coin-icon";
-    averageCell.appendChild(coin);
+    if (sortKey === "best") {
+      const bestCell = addCell("");
+      bestCell.className = "players-best-cell";
+      const wrapper = document.createElement("div");
+      wrapper.className = "players-best-wrapper";
+      const score = document.createElement("span");
+      score.className = "players-best-score";
+      score.textContent = formatNumber(player.best);
+      const event = document.createElement("span");
+      event.className = "players-best-event";
+      event.textContent = player.bestEvent;
+      wrapper.append(score, event);
+      bestCell.appendChild(wrapper);
+    } else {
+      const perfectMode = Object.hasOwn(perfectLabels, sortKey);
+      const value = perfectMode ? player[sortKey] : player.average;
+      const averageCell = addCell(value == null ? "—" : sortKey === "closest" ? value.toFixed(1) + "%" :
+        (sortKey === "potential" ? "+" : "") + formatNumber(value));
+      const coin = document.createElement("img");
+      coin.src = "assets/coin.webp";
+      coin.alt = "";
+      coin.className = "players-coin-icon";
+      if (value != null && sortKey !== "closest") averageCell.appendChild(coin);
+    }
     addCell(player.events);
-
-    const bestCell = addCell("");
-    bestCell.className = "players-best-cell";
-    const wrapper = document.createElement("div");
-    wrapper.className = "players-best-wrapper";
-    const score = document.createElement("span");
-    score.className = "players-best-score";
-    score.textContent = formatNumber(player.best);
-    const event = document.createElement("span");
-    event.className = "players-best-event";
-    event.textContent = player.bestEvent;
-    wrapper.append(score, event);
-    bestCell.appendChild(wrapper);
     addCell(player.placement == null ? "—" : player.placement.toFixed(1));
     return row;
   }
@@ -239,6 +279,12 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
+    const heading = document.querySelector('.players-sort-heading[data-sort="average"], .players-sort-heading[data-perfect-column="true"]');
+    if (heading) {
+      heading.dataset.perfectColumn = "true";
+      heading.dataset.sort = sortKey === "best" || perfectLabels[sortKey] ? sortKey : "average";
+      heading.firstChild.textContent = (sortKey === "best" ? "Best Event" : perfectLabels[sortKey] || "Average Coins") + " ";
+    }
     const leaderboard = computeLeaderboard();
     const totalPages = Math.max(1, Math.ceil(leaderboard.length / PAGE_SIZE));
     page = Math.min(page, totalPages - 1);
@@ -254,7 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!visible.length) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = 6;
+      cell.colSpan = 5;
       cell.className = "players-empty";
       cell.textContent = "No players match the selected filters.";
       row.appendChild(cell);
@@ -322,5 +368,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (page > 0) { page--; render("page"); }
   });
   $("players-next").addEventListener("click", () => { page++; render("page"); });
+  Object.entries(perfectLabels).forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    $("players-sort").appendChild(option);
+  });
+  document.querySelector('.players-sort-heading[data-sort="best"]')?.closest("th")?.remove();
   render("none");
 });

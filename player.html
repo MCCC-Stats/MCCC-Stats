@@ -16,6 +16,7 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/achievements.css">
 </head>
 
 <body>
@@ -393,6 +394,33 @@
 
                 </section>
 
+                <!-- PERFECT EVENT -->
+                <section class="player-section" id="player-perfect-event">
+                    <h2>Perfect Event</h2>
+                    <div class="perfect-panel">
+                        <div class="perfect-total">
+                            <span>Theoretical maximum</span>
+                            <strong id="perfect-total">—</strong>
+                            <small id="perfect-mode"></small>
+                        </div>
+                        <div class="player-table-wrapper">
+                            <table class="player-game-table">
+                                <thead><tr><th>Game</th><th>Personal Best</th><th>Event</th></tr></thead>
+                                <tbody id="perfect-games"></tbody>
+                            </table>
+                        </div>
+                        <div class="perfect-summary">
+                            <div><span>Best actual event</span><strong id="perfect-best">—</strong></div>
+                            <div><span>Untapped potential</span><strong id="perfect-gap">—</strong></div>
+                        </div>
+                        <div class="perfect-progress-label"><span>Closest to perfection</span><strong id="perfect-percent">—</strong></div>
+                        <progress id="perfect-progress" max="100" value="0" aria-label="Closest to perfection"></progress>
+                        <p id="perfect-note" class="perfect-note"></p>
+                    </div>
+                </section>
+
+                <section class="player-section" id="achievement-profile"></section>
+
             </div>
         </div>
     </main>
@@ -400,6 +428,7 @@
     <script src="js/data.js"></script>
     <script src="js/main.js"></script>
     <script src="js/player.js"></script>
+    <script src="js/achievements.js"></script>
 
 </body>
 </html>

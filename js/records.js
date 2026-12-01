@@ -1118,6 +1118,10 @@
     }
   }
 
+  window.MCCC_RECORDS = { calculate, recordHolders };
+
+  if (!$('records-season')) return;
+
   document.addEventListener("click", event => {
     const button = event.target.closest(".records-game-summary");
     if (!button) return;

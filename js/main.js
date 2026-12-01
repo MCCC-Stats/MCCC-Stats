@@ -5,6 +5,7 @@
    ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
+    setupNavigation();
     setupThemeSwitcher();
     setupPlayerSearch();
     setupNextEventTeams();
@@ -391,14 +392,40 @@ function setupNextEventTeams() {
 }
 
 
-/* Mobile navigation */
+/* Shared navigation */
 
-document.addEventListener("DOMContentLoaded", () => {
+function setupNavigation() {
     const navbar = document.querySelector(".site-header .navbar");
     const navLinks = navbar?.querySelector(".navbar-end");
 
     if (!navbar || !navLinks || navbar.querySelector(".mobile-nav-toggle")) {
         return;
+    }
+
+    navbar.classList.add("shared-navbar");
+
+    if (!navbar.querySelector(".navbar-search")) {
+        const search = document.createElement("div");
+        search.className = "navbar-search";
+        search.innerHTML = `<input id="navbar-player-search" class="navbar-search-input" type="search" placeholder="Search player..." aria-label="Search player" autocomplete="off">
+            <div id="navbar-search-results" class="navbar-search-results" hidden></div>`;
+        navbar.insertBefore(search, navLinks);
+    }
+
+    if (!navLinks.querySelector('a[href="games.html"]')) {
+        const gamesLink = document.createElement("a");
+        gamesLink.href = "games.html";
+        gamesLink.className = "nav-link";
+        gamesLink.textContent = "Games";
+        navLinks.appendChild(gamesLink);
+    }
+
+    if (!navLinks.querySelector('a[href="achievements.html"]')) {
+        const link = document.createElement("a");
+        link.href = "achievements.html";
+        link.className = "nav-link";
+        link.textContent = "Achievements";
+        navLinks.insertBefore(link, navLinks.querySelector('a[href="games.html"]'));
     }
 
     const toggle = document.createElement("button");
@@ -420,11 +447,25 @@ document.addEventListener("DOMContentLoaded", () => {
         toggle.textContent = isOpen ? "✕" : "☰";
     });
 
+    function closeMenu() {
+        navLinks.classList.remove("is-open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.textContent = "☰";
+    }
+
     navLinks.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", () => {
-            navLinks.classList.remove("is-open");
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.textContent = "☰";
-        });
+        link.addEventListener("click", closeMenu);
+        if (new URL(link.href).pathname === location.pathname) {
+            link.setAttribute("aria-current", "page");
+        }
     });
-});
+    document.addEventListener("click", event => {
+        if (!navLinks.contains(event.target) && !toggle.contains(event.target)) closeMenu();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && navLinks.classList.contains("is-open")) {
+            closeMenu();
+            toggle.focus();
+        }
+    });
+}

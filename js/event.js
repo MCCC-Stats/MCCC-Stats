@@ -858,7 +858,82 @@ function switchTab(tab) {
        INITIAL RENDER
        ====================================== */
 
+    function renderEventRecords() {
+        const root = document.getElementById("event-records-list");
+        if (!root) return;
+        root.replaceChildren();
+        const api = window.MCCC_RECORDS;
+        const canon = e => !e.noncanon && e.canon !== false;
+        const teamCount = event.teams.length;
+        const comparable = e => canon(e) && e.teams?.length === teamCount;
+        const heading = document.querySelector("#event-records .section-title");
+        if (heading) heading.textContent = `Records Broken (${teamCount} Teams)`;
+        const info = document.querySelector("#event-records .info-content");
+        if (info) info.textContent = "Records broken during this event, compared with previous canon events with the same number of teams.";
+        const message = text => {
+            const p = document.createElement("p");
+            p.className = "event-empty-message";
+            p.textContent = text;
+            root.append(p);
+        };
+        if (!canon(event)) return message("Non-canon events do not count towards official records.");
+        if (!api) return message("Record calculations unavailable.");
+        const earlier = window.MCCC_EVENTS.filter(e => comparable(e) && Number(e.id) < Number(event.id));
+        if (!earlier.length) return message(`This event established the initial ${teamCount}-team records.`);
+        const before = api.calculate(earlier);
+        const after = api.calculate([...earlier, event]);
+        const all = api.calculate(window.MCCC_EVENTS.filter(comparable));
+        const categories = [
+            ["Highest Individual Event Score", "individualScores"],
+            ["Largest Individual Lead Over 2nd", "individualLeads"],
+            ["Highest Multiplied Team Score", "teamScores"],
+            ["Highest Unmultiplied Team Score", "unmultipliedTeamScores"],
+            ["Largest Team Lead Over 2nd", "teamLeads"],
+            ["Highest-Scoring Team to Miss Dodgebolt", "missedDodgebolt"],
+            ["Lowest-Scoring Team to Reach Dodgebolt", "reachedDodgebolt", "value", true],
+            ...window.MCCC_GAMES.flatMap(g => [
+                [g.name + " Individual Record", "gamePlayers", "value", false, g.id],
+                [g.name + " Team Record", "gameTeams", "value", false, g.id]
+            ]),
+        ];
+        for (const [label, key, field = "value", lowest = false, gameId] of categories) {
+            const holders = records => api.recordHolders(records[key].filter(x => !gameId || x.gameId === gameId), field, lowest);
+            const old = holders(before), next = holders(after), latest = holders(all);
+            if (!old.length || !next.length) continue;
+            const previous = old[0][field], value = next[0][field];
+            if (lowest ? value >= previous - 0.000001 : value <= previous + 0.000001) continue;
+            const card = document.createElement("article");
+            card.className = "event-record-card";
+            const heading = document.createElement("strong");
+            heading.className = "event-record-label";
+            heading.textContent = label;
+            card.append(heading);
+            for (const entry of next) {
+                const holder = document.createElement(entry.team ? "div" : "a");
+                holder.className = "event-record-holder";
+                if (!entry.team) holder.href = "player.html?name=" + encodeURIComponent(entry.name);
+                const img = document.createElement("img");
+                img.src = entry.team ? getTeamIcon(entry.team) : getPlayerHead(entry.name);
+                img.alt = "";
+                img.onerror = () => { img.style.display = "none"; };
+                holder.append(img, entry.team ? entry.team.name : entry.name);
+                card.append(holder);
+            }
+            const score = document.createElement("strong");
+            score.className = "event-record-value";
+            score.textContent = formatScore(value);
+            const detail = document.createElement("small");
+            detail.textContent = "Previous: " + formatScore(previous) + " (" + (value > previous ? "+" : "−") + formatScore(Math.abs(value - previous)) + ")";
+            const status = document.createElement("small");
+            status.textContent = latest.length && Math.abs(latest[0][field] - value) < 0.000001 ? "Still stands" : "Since surpassed";
+            card.append(score, detail, status);
+            root.append(card);
+        }
+        if (!root.children.length) message("No records were broken during this event.");
+    }
+
     renderBanner();
+    renderEventRecords();
     renderTeams();
     renderBreakdown();
     switchTab("team");

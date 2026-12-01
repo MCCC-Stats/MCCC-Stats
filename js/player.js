@@ -1691,6 +1691,72 @@ function updatePositions(t) {
 
     
 
+    function renderPerfectEvent(appearances) {
+        const tbody = document.getElementById("perfect-games");
+        if (!tbody) return;
+        tbody.replaceChildren();
+
+        // Ignore games explicitly marked as not played.
+        function playedScore(event, gameId) {
+            const index = getGameIndex(event, gameId);
+            const participation = Object.entries(event.participation || {})
+                .find(([name]) => name.toLowerCase() === player.toLowerCase())?.[1];
+            if (Array.isArray(participation) && participation[index] !== true) return null;
+            return getPlayerGameScore(event, player, gameId);
+        }
+
+        const bests = games.map(game => {
+            let best = null;
+            appearances.forEach(({ event }) => {
+                const score = playedScore(event, game.id);
+                if (score !== null && (!best || score > best.score)) {
+                    best = { score, event };
+                }
+            });
+            const row = tbody.insertRow();
+            const gameCell = row.insertCell();
+            const wrapper = document.createElement("span");
+            wrapper.className = "player-game-name";
+            if (game.icon) {
+                const icon = document.createElement("img");
+                icon.src = game.icon;
+                icon.alt = "";
+                wrapper.appendChild(icon);
+            }
+            wrapper.append(document.createTextNode(game.name));
+            gameCell.appendChild(wrapper);
+            row.insertCell().textContent = best ? formatNumber(best.score) : "—";
+            const eventCell = row.insertCell();
+            if (best) {
+                const link = document.createElement("a");
+                link.href = `event.html?id=${encodeURIComponent(best.event.id)}`;
+                link.textContent = best.event.name || String(best.event.id);
+                eventCell.appendChild(link);
+            } else eventCell.textContent = "—";
+            return best;
+        });
+
+        const complete = games.length > 0 && bests.every(Boolean);
+        const total = complete ? bests.reduce((sum, best) => sum + best.score, 0) : null;
+        const actualScores = appearances.map(({ event }) => {
+            const scores = games.map(game => playedScore(event, game.id));
+            return scores.every(score => score !== null)
+                ? scores.reduce((sum, score) => sum + score, 0) : null;
+        }).filter(score => score !== null);
+        const actual = actualScores.length ? Math.max(...actualScores) : null;
+        const percent = total > 0 && actual !== null ? actual / total * 100 : null;
+        document.getElementById("perfect-total").textContent = complete ? formatNumber(total) + " coins" : "Incomplete";
+        document.getElementById("perfect-mode").textContent = scoreMode === "normalized" ? "Normalised coins" : "Raw coins";
+        document.getElementById("perfect-best").textContent = actual === null ? "—" : formatNumber(actual);
+        document.getElementById("perfect-gap").textContent = complete && actual !== null ? "+" + formatNumber(total - actual) : "—";
+        document.getElementById("perfect-percent").textContent = percent === null ? "—" : percent.toFixed(1) + "%";
+        document.getElementById("perfect-progress").value = percent ?? 0;
+        document.getElementById("perfect-note").textContent = !complete
+            ? `${bests.filter(Boolean).length}/${games.length} games played within the selected filters.`
+            : actual === null ? "No complete six-game score available for comparison."
+            : "Combined personal bests across all six games within the selected filters.";
+    }
+
 function updateProfile() {
     const filteredEvents = getFilteredEvents();
     const appearances = getPlayerAppearances(filteredEvents);
@@ -1702,6 +1768,7 @@ function updateProfile() {
     // Event Statistics retain their existing filters.
     renderEventStatistics(appearances);
     renderEventHistory(appearances);
+    renderPerfectEvent(appearances);
     renderProgression();
 
     // Game Statistics use the radar dropdown.

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta name="google-site-verification" content="cikGYsfWcoL6vmFG21m4CxvFM6vTBI6p41LYYKr2B-I" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+<title>Higher or Lower | MCCC Stats</title>
+
+<meta name="description"
+      content="Explore Minecraft Championship Copy (MCCC) statistics, player rankings, event results, team performances and records. Compare players and build teams.">
+
+<meta property="og:site_name" content="MCCC Stats">
+<meta property="og:title" content="MCCC Stats | Events, Players & Statistics">
+<meta property="og:description"
+      content="Explore MCCC events, player rankings, team performances, records and statistics.">
+
+<link rel="icon" type="image/png" href="logo.png">
+
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "MCCC Stats",
+    "url": "https://mccc-stats.github.io/MCCC-Stats/"
+}
+</script>
+
+    <!-- ReafyStats-style font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Our stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/games.css">
+</head>
+<body>
+<header class="site-header">
+  <nav class="navbar">
+
+    <div class="navbar-start">
+        <img src="logo.png" alt="MCCC Logo"
+     style="width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-right:10px;">
+      <a href="index.html" class="navbar-brand">
+        MCCC Stats
+      </a>
+    </div>
+
+    <div class="navbar-end">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="events.html" class="nav-link">Events</a>
+      <a href="players.html" class="nav-link">Players</a>
+      <a href="compare.html" class="nav-link">Compare</a>
+      <a class="nav-link" href="records.html">Records</a>
+      <a href="teambuilder.html" class="nav-link">Team Builder</a>
+      <a href="games.html" class="nav-link active">Games</a>
+    </div>
+
+  </nav>
+</header>
+<main class="hol-page">
+<h1>Higher or Lower</h1>
+<p class="hol-subtitle">How well do you know MCCC?</p>
+<div class="hol-sound"><button id="hol-sound" type="button" aria-pressed="true">🔊 Sound on</button></div>
+<div class="hol-score"><span>Score <strong id="hol-score">0</strong></span><span>Personal Best <strong id="hol-best">0</strong></span></div>
+<section id="hol-start" class="hol-panel"><h2>Ready to play?</h2><p>Guess whether the second player's statistic is higher or lower. One wrong answer ends your streak.</p><button id="hol-play">Play</button></section>
+<section id="hol-round" hidden>
+<div class="hol-question"><img id="hol-icon" alt=""><h2 id="hol-stat"></h2></div><p id="hol-hint"></p>
+<div class="hol-cards"><article class="hol-panel"><span class="hol-card-label">Known statistic</span><img id="hol-left-img" class="hol-skin" alt=""><h3 id="hol-left-name"></h3><strong id="hol-left-value" class="hol-value"></strong></article><article class="hol-panel hol-guess"><span class="hol-card-label">Your guess</span><img id="hol-right-img" class="hol-skin" alt=""><h3 id="hol-right-name"></h3><strong id="hol-right-value" class="hol-value">???</strong></article></div>
+<div class="hol-actions"><button id="hol-higher">↑ Higher</button><button id="hol-lower">↓ Lower</button></div><p id="hol-feedback" aria-live="polite"></p><button id="hol-again" hidden>Play Again</button><button id="hol-copy" hidden>Copy result</button>
+</section><p class="hol-note">Canon events only · Normalised coins · Averages and rates require 3 appearances.</p>
+</main><script src="js/data.js"></script><script src="js/main.js"></script><script src="js/games.js"></script></body></html>
