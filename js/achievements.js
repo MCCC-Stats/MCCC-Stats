@@ -28,7 +28,7 @@ group('Career',[
     ['loyal','Loyalist','Play fifteen events.',15],
     ['legend','MCCC Legend','Play twenty events.',20],
     ['coins','Six Figures','Earn 100,000 raw individual coins in completed events.',100000,'assets/stats/coin.webp'],
-    ['record','Record Breaker','Set or break an all-time individual event or game score record in a canon event for the same team count. Former record holders count.'],
+    ['record','Record Breaker','Set or break an all-time individual event or game score record.'],
     ['heights','New Heights','Set a raw event personal best after ten previous completed appearances.'],
     ['rainbow','Rainbow','Represent all ten team colours.',10],
     ['social','Social Butterfly','Team with 25 unique players.',25]

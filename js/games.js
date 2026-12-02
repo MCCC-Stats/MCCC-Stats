@@ -69,7 +69,9 @@ function buildHOLStats(events, games, fullEvent) {
                 ranks:[],
                 teamRanks:[],
                 teammates:new Set(),
+                teammateCounts:new Map(),
                 colours:new Set(),
+                colourCounts:new Map(),
                 games:{}
             });
 
@@ -88,10 +90,26 @@ function buildHOLStats(events, games, fullEvent) {
             const teamTotal=teamTotals[e.teams.indexOf(r.t)];
 
             p.teamRanks.push(1+teamTotals.filter(v=>v>teamTotal).length);
-            p.colours.add(r.t.id);
+            const colourAliases = {
+    fuchsia: 'pink',
+    ginger: 'orange',
+    emerald: 'green',
+    cerulean: 'aqua',
+    sapphire: 'blue',
+    mustard: 'yellow',
+    violet: 'purple'
+};
+
+            const colour=colourAliases[r.t.id] || r.t.id;
+            p.colours.add(colour);
+            p.colourCounts.set(colour,(p.colourCounts.get(colour)||0)+1);
 
             for(const teammate of r.t.players){
-                if(norm(teammate)!==k)p.teammates.add(norm(teammate));
+                if(norm(teammate)!==k){
+                    const key=norm(teammate);
+                    p.teammates.add(key);
+                    p.teammateCounts.set(key,(p.teammateCounts.get(key)||0)+1);
+                }
             }
 
             if(!fullEvent(e,r.n)||!e.games.every((g,i)=>played(r,i)))continue;
@@ -160,6 +178,33 @@ function buildHOLStats(events, games, fullEvent) {
     add('Dodgebolt losses',db,'count',p=>p.losses);
     add('Unique teammates',teammates,'count',p=>p.teammates.size);
     add('Unique team colours',teammates,'count',p=>p.colours.size);
+
+    // One category containing all valid reference players
+    const teammateQuestions=[...players.entries()].map(([key,reference])=>({
+        label:'Events teamed with '+reference.name,
+        icon:'https://whiscey.net/render/skin/'+encodeURIComponent(reference.name)+'/face?size=128',
+        unit:'count',
+        values:[...players.entries()]
+            .filter(([k])=>k!==key)
+            .map(([k,p])=>({name:p.name,value:p.teammateCounts.get(key)||0}))
+    })).filter(c=>new Set(c.values.map(p=>p.value)).size>1);
+
+    if(teammateQuestions.length){
+        categories.push({label:'Events teamed with a player',icon:teammates,unit:'count',values:[],variants:teammateQuestions});
+    }
+
+    // One category containing all valid team colours
+    const teamColours=['red','orange','yellow','lime','green','cyan','aqua','blue','purple','pink'];
+    const colourQuestions=teamColours.map(colour=>({
+        label:'Events played on '+colour[0].toUpperCase()+colour.slice(1),
+        icon:'assets/teams/'+colour+'.webp',
+        unit:'count',
+        values:[...players.values()].map(p=>({name:p.name,value:p.colourCounts.get(colour)||0}))
+    })).filter(c=>new Set(c.values.map(p=>p.value)).size>1);
+
+    if(colourQuestions.length){
+        categories.push({label:'Events played on a colour',icon:teammates,unit:'count',values:[],variants:colourQuestions});
+    }
 
     return categories;
 }
@@ -259,12 +304,13 @@ if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()
         $('higher').disabled=$('lower').disabled=true;
 
         const pool=categories.filter(c=>c.label!==previous);
-        const c=pick(pool.length?pool:categories);
+        const category=pick(pool.length?pool:categories);
+        const c=category.variants?pick(category.variants):category;
 
         let pairs=[];
 
         for(const a of c.values)for(const b of c.values){
-            if(a.value!==b.value){
+            if(a.value!==b.value && a.value!==0){
                 pairs.push({
                     a,b,
                     key:c.label+'|'+[a.name,b.name].sort().join('|')
@@ -282,7 +328,7 @@ if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()
         const pair=pick(fresh);
 
         used.add(pair.key);
-        previous=c.label;
+        previous=category.label;
         question={c,...pair};
 
         $('stat').textContent=c.label;
