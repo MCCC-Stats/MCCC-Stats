@@ -1141,7 +1141,7 @@ updateProjectionGameIcon();
 eventsCountSelect.addEventListener("change", buildLeaderboard);
 
 if (noncanonToggle) {
-    noncanonToggle.checked = true;
+    noncanonToggle.checked = false;
 
     noncanonToggle.addEventListener("change", () => {
         normalizationFactors = getNormalizationFactors();

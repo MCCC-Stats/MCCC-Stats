@@ -4664,3 +4664,9 @@ a.event-record-holder:hover { text-decoration: underline; }
 .site-header .navbar-end:not(.is-open) {
     display: none;
 }
+
+@media (min-width: 1200px) {
+    #event-team-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}

@@ -2707,7 +2707,7 @@ const MCCC_EVENTS = [
 
 
 const MCCC_PROJECTION = {
-    name: "MCCC Sub32",
+    name: "MCCC 21",
 
     games: [
         "sky_battle",
@@ -2720,61 +2720,71 @@ const MCCC_PROJECTION = {
 
     multipliers: [1, 1.5, 2, 2, 2.5, 3],
 
-    
-teams: [
-    {
-        id: "yellow",
-        name: "Yellow Yaks",
-        color: "#ffdd33",
-        icon: "assets/teams/yellow.webp",
-        players: [
-            "Pinewoodcar34",
-            "Ev4An",
-            "vazzavv",
-            "Paddyproo"
-        ]
-    },
-    {
-        id: "aqua",
-        name: "Aqua Axolotls",
-        color: "#55dddd",
-        icon: "assets/teams/aqua.webp",
-        players: [
-            "BeomgyusOnlyGf",
-            "RAHplaysMC24",
-            "KweenLegend",
-            "5hys"
-        ]
-    },
-    {
-        id: "purple",
-        name: "Purple Pandas",
-        color: "#aa44ff",
-        icon: "assets/teams/purple.webp",
-        players: [
-            "GriffinTheGopher",
-            "JollyLemur",
-            "Wailed_Burrito61",
-            "ItsMrChick3nMan"
-        ]
-    },
-    {
-        id: "pink",
-        name: "Pink Parrots",
-        color: "#ff55cc",
-        icon: "assets/teams/pink.webp",
-        players: [
-            "DelphinXD",
-            "KillerCovey",
-            "Leetavious",
-            "Sacred_Bean"
-        ]
-    }
-    
-],
-newcomers: {
-}
-}
+    teams: [
+        {
+            id: "red",
+            name: "Red Reindeer",
+            color: "#ff4444",
+            icon: "assets/teams/christmas/red.webp",
+            players: [
+                "Jamescannon86",
+                "KweenLegend",
+                "Leetavious",
+                "Wailed_Burrito61"
+            ]
+        },
+        {
+            id: "ginger",
+            name: "Ginger Breadmen",
+            color: "#d98232",
+            icon: "assets/teams/christmas/orange.webp",
+            players: [
+                "5hys",
+                "Ev4An",
+                "Frogo62",
+                "vazzavv"
+            ]
+        },
+        {
+            id: "emerald",
+            name: "Emerald Elves",
+            color: "#38b449",
+            icon: "assets/teams/christmas/green.webp",
+            players: [
+                "DelphinXD",
+                "FennecFox1247",
+                "Sacred_Bean",
+                "Theactualone__"
+            ]
+        },
+        {
+            id: "sapphire",
+            name: "Sapphire Santas",
+            color: "#253bca",
+            icon: "assets/teams/christmas/blue.webp",
+            players: [
+                "Awsomeants",
+                "ItsMrChick3nMan",
+                "NotAGoodIGN",
+                "Paddyproo"
+            ]
+        },
+        {
+            id: "purple",
+            name: "Purple Penguins",
+            color: "#a044dd",
+            icon: "assets/teams/christmas/purple.webp",
+            players: [
+                "Creep1et",
+                "GriffinTheGopher",
+                "JollyLemur",
+                "RAHplaysMC24"
+            ]
+        }
+    ],
+
+    newcomers: {}
+};
 
 
 /* ==========================================
