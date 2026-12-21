@@ -35,12 +35,12 @@
 
     <!-- Our stylesheets -->
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/games.css">
+    <link rel="stylesheet" href="css/name-the-leaderboard.css">
 </head>
 <body>
 <header class="site-header">
-  <nav class="navbar">
+  <nav class="navbar shared-navbar">
 
     <div class="navbar-start">
         <img src="logo.png" alt="MCCC Logo"
@@ -48,6 +48,11 @@
       <a href="index.html" class="navbar-brand">
         MCCC Stats
       </a>
+    </div>
+
+    <div class="navbar-search">
+      <input id="navbar-player-search" class="navbar-search-input" type="search" placeholder="Search player..." aria-label="Search player" autocomplete="off">
+      <div id="navbar-search-results" class="navbar-search-results" hidden></div>
     </div>
 
     <div class="navbar-end">
@@ -63,6 +68,10 @@
   </nav>
 </header>
 <main class="hol-page">
+<div class="game-switcher" aria-label="MCCC games">
+    <a href="games.html" class="game-switcher-link" aria-current="page">Higher or Lower</a>
+    <a href="name-the-leaderboard.html" class="game-switcher-link">Name the Leaderboard</a>
+</div>
 <h1>Higher or Lower</h1>
 <p class="hol-subtitle">How well do you know MCCC?</p>
 <div class="hol-sound"><button id="hol-sound" type="button" aria-pressed="true">🔊 Sound on</button></div>

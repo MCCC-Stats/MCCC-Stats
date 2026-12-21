@@ -2696,6 +2696,128 @@ const MCCC_EVENTS = [
         "Leetavious":        [325, 575, 583, 466, 275, 645],
         "Sacred_Bean":       [793, 975, 1505, 1028, 1500, 622.5]
     }
+},
+{
+    id: 25,
+    name: "MCCC 21",
+    date: null,
+    season: 3,
+    noncanon: false,
+    banner: "assets/backgrounds/main-lobby.webp",
+
+    dodgebolt: {
+        finalists: ["emerald", "red"],
+        winner: "emerald"
+    },
+
+    games: [
+        "battle_box",
+        "sky_battle",
+        "rocket_spleef_rush",
+        "tgttos",
+        "parkour_warrior",
+        "hole_in_the_wall"
+    ],
+
+    multipliers: [1, 1.5, 2, 2, 2.5, 3],
+
+    teams: [
+        {
+            id: "red",
+            name: "Red Reindeer",
+            color: "#ff4444",
+            icon: "assets/teams/christmas/red.webp",
+            players: [
+                "Jamescannon86",
+                "KweenLegend",
+                "Leetavious",
+                "Wailed_Burrito61"
+            ]
+        },
+        {
+            id: "ginger",
+            name: "Ginger Breadmen",
+            color: "#d98232",
+            icon: "assets/teams/christmas/orange.webp",
+            players: [
+                "5hys",
+                "Ev4An",
+                "Frogo62",
+                "vazzavv"
+            ]
+        },
+        {
+            id: "emerald",
+            name: "Emerald Elves",
+            color: "#38b449",
+            icon: "assets/teams/christmas/green.webp",
+            players: [
+                "DelphinXD",
+                "FennecFox1247",
+                "Sacred_Bean",
+                "Theactualone__"
+            ]
+        },
+        {
+            id: "sapphire",
+            name: "Sapphire Santas",
+            color: "#253bca",
+            icon: "assets/teams/christmas/blue.webp",
+            players: [
+                "Awsomeants",
+                "DracoNy6",
+                "NotAGoodIGN",
+                "weewoo69"
+            ]
+        },
+        {
+            id: "purple",
+            name: "Purple Penguins",
+            color: "#a044dd",
+            icon: "assets/teams/christmas/purple.webp",
+            players: [
+                "Creep1et",
+                "GriffinTheGopher",
+                "JollyLemur",
+                "RAHplaysMC24"
+            ]
+        }
+    ],
+
+    ghostScores: {
+        ginger: [225, 0, 0, 0, 0, 0]
+    },
+
+    scores: {
+        "Jamescannon86":    [457.5, 748, 1300, 802, 892, 1670],
+        "KweenLegend":      [322.5, 420, 575, 529, 752, 970],
+        "Leetavious":       [390, 552, 450, 341, 382, 490],
+        "Wailed_Burrito61": [457.5, 748, 1250, 885, 860, 545],
+
+        "5hys":             [180, 344, 1400, 760, 606, 825],
+        "Ev4An":            [0, 328, 100, 609, 582, 605],
+        "Frogo62":          [225, 888, 1225, 967, 838, 1120],
+        "vazzavv":          [270, 984, 1000, 901, 1008, 615],
+
+        "DelphinXD":        [570, 496, 875, 1043, 828, 950],
+        "FennecFox1247":    [772.5, 472, 1525, 1056, 798, 880],
+        "Sacred_Bean":      [750, 680, 675, 1245, 1170, 910],
+        "Theactualone__":   [502.5, 368, 750, 156, 368, 425],
+
+        "Awsomeants":       [105, 204, 300, 416, 86, 555],
+        "DracoNy6":         [60, 468, 200, 648, 148, 545],
+        "NotAGoodIGN":      [172.5, 936, 1150, 1420, 932, 730],
+        "weewoo69":         [150, 212, 225, 313, 184, 450],
+
+        "Creep1et":         [637.5, 1788, 1550, 1322, 1070, 1560],
+        "GriffinTheGopher": [390, 168, 450, 165, 124, 390],
+        "JollyLemur":       [300, 164, 250, 72, 16, 140],
+        "RAHplaysMC24":     [367.5, 200, 775, 328, 536, 465]
+    },
+
+    participation: {
+        "Ev4An": [false, true, true, true, true, true]
+    }
 }
 
 ];

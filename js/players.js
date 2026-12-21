@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     // Season filters still work as normal.
-    if (season === "1" || season === "2") {
+    if (/^\d+$/.test(season)) {
       selectedEvents = selectedEvents.filter(event =>
         getSeason(event) === Number(season)
       );

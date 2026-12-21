@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta name="google-site-verification" content="cikGYsfWcoL6vmFG21m4CxvFM6vTBI6p41LYYKr2B-I" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+<title>Name the Leaderboard | MCCC Stats</title>
+
+<meta name="description"
+      content="Explore Minecraft Championship Copy (MCCC) statistics, player rankings, event results, team performances and records. Compare players and build teams.">
+
+<meta property="og:site_name" content="MCCC Stats">
+<meta property="og:title" content="MCCC Stats | Events, Players & Statistics">
+<meta property="og:description"
+      content="Explore MCCC events, player rankings, team performances, records and statistics.">
+
+<link rel="icon" type="image/png" href="logo.png">
+
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "MCCC Stats",
+    "url": "https://mccc-stats.github.io/MCCC-Stats/"
+}
+</script>
+
+    <!-- ReafyStats-style font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Our stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/name-the-leaderboard.css">
+</head>
+<body>
+<header class="site-header">
+  <nav class="navbar shared-navbar">
+
+    <div class="navbar-start">
+        <img src="logo.png" alt="MCCC Logo"
+     style="width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-right:10px;">
+      <a href="index.html" class="navbar-brand">
+        MCCC Stats
+      </a>
+    </div>
+
+    <div class="navbar-search">
+      <input id="navbar-player-search" class="navbar-search-input" type="search" placeholder="Search player..." aria-label="Search player" autocomplete="off">
+      <div id="navbar-search-results" class="navbar-search-results" hidden></div>
+    </div>
+
+    <div class="navbar-end">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="events.html" class="nav-link">Events</a>
+      <a href="players.html" class="nav-link">Players</a>
+      <a href="compare.html" class="nav-link">Compare</a>
+      <a class="nav-link" href="records.html">Records</a>
+      <a href="teambuilder.html" class="nav-link">Team Builder</a>
+      <a href="games.html" class="nav-link active">Games</a>
+    </div>
+
+  </nav>
+</header>
+<main class="ntl-page">
+<div class="game-switcher" aria-label="MCCC games">
+    <a href="games.html" class="game-switcher-link">Higher or Lower</a>
+    <a href="name-the-leaderboard.html" class="game-switcher-link" aria-current="page">Name the Leaderboard</a>
+</div>
+    <h1>Name the Leaderboard</h1>
+    
+    <div class="ntl-toolbar">
+        <button id="ntl-sound" class="ntl-secondary" type="button" aria-pressed="true">🔊 Sound on</button>
+    </div>
+    <div class="ntl-stats">
+        <div class="ntl-stat"><span class="ntl-stat-label">Streak</span><strong id="ntl-streak">0</strong></div>
+        <div class="ntl-stat ntl-life-card"><span class="ntl-stat-label">Lives</span><strong id="ntl-lives">—</strong><div id="ntl-hearts" class="ntl-hearts" aria-hidden="true"></div></div>
+        <div class="ntl-stat"><span class="ntl-stat-label">Personal best</span><strong id="ntl-best">0</strong></div>
+    </div>
+    <section id="ntl-start" class="ntl-panel">
+        <h2>How to play</h2>
+        <p>Guess every player on a random leaderboard before you run out of lives. Complete each leaderboard to extend your streak.</p>
+        <button id="ntl-play" class="ntl-primary" type="button">Play</button>
+        <p id="ntl-start-error" role="status" hidden></p>
+    </section>
+    <section id="ntl-round" hidden>
+        <div class="ntl-board-header">
+            <div class="ntl-board-heading">
+                <div class="ntl-icon-box"><img id="ntl-icon" alt="" width="54" height="54"></div>
+                <div class="ntl-heading-text">
+                    <div class="ntl-round-meta"><span id="ntl-round-number"></span><span id="ntl-size-label"></span></div>
+                    <h2 id="ntl-title"></h2><p id="ntl-description"></p>
+                </div>
+            </div>
+            <div class="ntl-progress">
+                <progress id="ntl-progress" value="0" max="5" aria-label="Players found"></progress>
+                <span id="ntl-found"></span>
+            </div>
+        </div>
+        <div class="ntl-guess-area">
+            <form id="ntl-form">
+                <label for="ntl-guess" class="sr-only">Player username</label>
+                <div class="ntl-search">
+                    <input id="ntl-guess" type="text" placeholder="Search for a player..." role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ntl-suggestions" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <ul id="ntl-suggestions" class="ntl-suggestions" role="listbox" aria-label="Matching players" hidden></ul>
+                </div>
+                <button class="ntl-primary" type="submit">Guess</button>
+            </form>
+            <p id="ntl-feedback" role="status" aria-live="polite"></p>
+            <details id="ntl-history" class="ntl-history" hidden>
+                <summary>Incorrect guesses (<span id="ntl-history-count">0</span>)</summary>
+                <div id="ntl-history-names"></div>
+            </details>
+        </div>
+        <div class="ntl-table-wrap">
+            <table class="ntl-table">
+                <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col" id="ntl-value-label">Score</th></tr></thead>
+                <tbody id="ntl-rows"></tbody>
+            </table>
+        </div>
+        <div id="ntl-result" class="ntl-result" hidden>
+            <h2 id="ntl-result-title"></h2><p id="ntl-result-text"></p>
+            <button id="ntl-next" class="ntl-primary" type="button" hidden>Next leaderboard</button>
+            <button id="ntl-restart" class="ntl-primary" type="button" hidden>Play again</button>
+            <button id="ntl-copy" class="ntl-secondary" type="button" hidden>Copy result</button>
+        </div>
+        <div class="ntl-footer-actions">
+            <button id="ntl-give-up" class="ntl-secondary" type="button" aria-haspopup="dialog">Give up</button>
+            <button id="ntl-menu" class="ntl-secondary" type="button" hidden>Back to menu</button>
+        </div>
+    </section>
+    <p class="ntl-note">Canon events only · Career coins normalised · Career averages and rates require 3 appearances · Historical results use recorded scores.</p>
+</main>
+<dialog id="ntl-give-up-dialog" class="ntl-confirm-dialog" aria-labelledby="ntl-confirm-title" aria-describedby="ntl-confirm-description">
+    <h2 id="ntl-confirm-title">Give up?</h2>
+    <p id="ntl-confirm-description">Your streak will end and the remaining answers will be revealed.</p>
+    <div class="ntl-confirm-actions">
+        <button id="ntl-cancel-give-up" class="ntl-confirm-cancel" type="button" autofocus>Keep playing</button>
+        <button id="ntl-confirm-give-up" class="ntl-confirm-danger" type="button">Give up</button>
+    </div>
+</dialog>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/name-the-leaderboard.js"></script>
+</body></html>

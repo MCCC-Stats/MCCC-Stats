@@ -129,9 +129,7 @@ function getRadarAppearances() {
             )
         )
         .filter(event =>
-            selection === "season1" ? getEventSeason(event) === 1 :
-            selection === "season2" ? getEventSeason(event) === 2 :
-            true
+            !/^season\d+$/.test(selection) || getEventSeason(event) === Number(selection.slice(6))
         )
         .sort((a, b) => Number(b.id) - Number(a.id));
 
@@ -1089,8 +1087,7 @@ if (count < 3) return;
     (event.noncanon !== true && event.canon !== false)) &&
             (fullEventsCheckbox.checked || playedFullEvent(event, player)) &&
             Boolean(getPlayerTeam(event)) &&
-            (selection !== "season1" || getEventSeason(event) === 1) &&
-            (selection !== "season2" || getEventSeason(event) === 2)
+            (!/^season\d+$/.test(selection) || getEventSeason(event) === Number(selection.slice(6)))
         ).sort((a, b) => Number(a.id) - Number(b.id));
 
         const limit = Number(selection);

@@ -420,14 +420,6 @@ function setupNavigation() {
         navLinks.appendChild(gamesLink);
     }
 
-    if (!navLinks.querySelector('a[href="achievements.html"]')) {
-        const link = document.createElement("a");
-        link.href = "achievements.html";
-        link.className = "nav-link";
-        link.textContent = "Achievements";
-        navLinks.insertBefore(link, navLinks.querySelector('a[href="games.html"]'));
-    }
-
     const toggle = document.createElement("button");
 
     toggle.type = "button";
@@ -469,3 +461,31 @@ function setupNavigation() {
         }
     });
 }
+
+// Add future season options from the event archive before page scripts run.
+(function setupSeasonOptions() {
+    const seasons = [...new Set((window.MCCC_EVENTS || [])
+        .map(event => Number(event.season))
+        .filter(season => Number.isInteger(season) && season > 3))]
+        .sort((a, b) => a - b);
+    document.querySelectorAll('select').forEach(select => {
+        const template = [...select.options].find(option => option.textContent.trim() === 'Season 3');
+        if (!template) return;
+        let previous = template;
+        seasons.forEach(season => {
+            const value = template.value.replace(/3$/, String(season));
+            if ([...select.options].some(option => option.value === value)) return;
+            const option = new Option('Season ' + season, value);
+            previous.after(option);
+            previous = option;
+        });
+    });
+    let previous = document.querySelector('#events-filters button[data-filter="3"]');
+    if (previous) seasons.forEach(season => {
+        const button = previous.cloneNode(true);
+        button.dataset.filter = String(season);
+        button.textContent = 'Season ' + season;
+        previous.after(button);
+        previous = button;
+    });
+})();

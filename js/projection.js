@@ -91,16 +91,9 @@ function getCompletedEvents() {
     let eligibleEvents = getCompletedEvents();
     let limit = getHistoryLimit();
 
-    if (selection === "season1") {
+    if (/^season\d+$/.test(selection)) {
         eligibleEvents = getCompletedEvents().filter(
-            event => event.season === 1
-        );
-        limit = Infinity;
-    }
-
-    if (selection === "season2") {
-        eligibleEvents = getCompletedEvents().filter(
-            event => event.season === 2
+            event => Number(event.season) === Number(selection.slice(6))
         );
         limit = Infinity;
     }
@@ -532,8 +525,7 @@ if (main) {
 
 const historyLabel =
     selection === "all" ? "full recorded history" :
-    selection === "season1" ? "Season 1 performances" :
-    selection === "season2" ? "Season 2 performances" :
+    /^season\d+$/.test(selection) ? "Season " + selection.slice(6) + " performances" :
     "last " + selection + " appearances";
 
 note.textContent =

@@ -256,13 +256,13 @@ function notify(message) {
                     return false;
                 }
 
-                if (range === 's1' || range === 's2') {
+                if (/^s\d+$/.test(range)) {
                     const season = Number(
                         event.season ??
                         (Number(event.id) <= 10 ? 1 : 2)
                     );
 
-                    return season === Number(range[1]);
+                    return season === Number(range.slice(1));
                 }
 
                 return true;
@@ -2765,8 +2765,7 @@ state.results = [];
             const settings = saved.settings || {};
 
             if (
-                ['1', '2', '3', '5', 's1', 's2', 'all']
-                    .includes(settings.range)
+                Array.from($('tb-range').options).some(option => option.value === settings.range)
             ) {
                 $('tb-range').value = settings.range;
             }

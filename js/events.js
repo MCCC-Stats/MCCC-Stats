@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const visible = events.filter(event => {
             if (currentFilter === "noncanon") return event.noncanon === true;
-            if (currentFilter === "1" || currentFilter === "2") {
+            if (/^\d+$/.test(currentFilter)) {
                 return String(event.season ?? 1) === currentFilter && event.noncanon !== true;
             }
             return true;
